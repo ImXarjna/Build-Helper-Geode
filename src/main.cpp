@@ -123,11 +123,9 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         int steps = mod->getSettingValue<int64_t>("layout-step-count");
         int grid = mod->getSettingValue<int64_t>("grid-snap-size");
         for (int i = 0; i < steps; i++) {
-            auto obj = GameObject::create(1);
+            auto obj = this->m_editorLayer->createObject(1, { (float)(i * grid), 90.f }, false);
             if (!obj) continue;
-            obj->setPosition({ (float)(i * grid), 90.f });
             this->m_editorLayer->m_objects->addObject(obj);
-            this->m_editorLayer->addChild(obj);
         }
         Notification::create(fmt::format("Layout {} blok dibuat!", steps), NotificationIcon::Success)->show();
     }
@@ -144,7 +142,6 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         for (auto obj : CCArrayExt<GameObject*>(objs)) {
             if (obj->m_baseColor) obj->m_baseColor->m_colorID = base;
             if (obj->m_detailColor) obj->m_detailColor->m_colorID = detail;
-            obj->updateCustomScale();
         }
         Notification::create("Auto Deco applied!", NotificationIcon::Success)->show();
     }
