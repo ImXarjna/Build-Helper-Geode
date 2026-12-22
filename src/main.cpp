@@ -4,65 +4,47 @@
 
 using namespace geode::prelude;
 
-namespace {
-    float getGridSnapSize() {
-        auto val = Mod::get()->getSettingValue<int64_t>("grid-snap-size");
-        return val > 0 ? static_cast<float>(val) : 30.0f;
-    }
-
-    int getLayoutStepCount() {
-        auto val = Mod::get()->getSettingValue<int64_t>("layout-step-count");
-        return val > 0 ? static_cast<int>(val) : 8;
-    }
-
-    int getBaseChannel() {
-        return static_cast<int>(Mod::get()->getSettingValue<int64_t>("deco-base-channel"));
-    }
-
-    int getDetailChannel() {
-        return static_cast<int>(Mod::get()->getSettingValue<int64_t>("deco-detail-channel"));
-    }
-
-    bool isAutoUldmEnabled() {
-        return Mod::get()->getSettingValue<bool>("auto-uldm");
-    }
-
-    bool shouldSkipTriggers() {
-        return Mod::get()->getSettingValue<bool>("uldm-skip-triggers");
-    }
-}
+// Builder Helper - v0.2.0 - buat GD 2.2091 / Geode 6
+// Fitur: tombol Copy Object ID + notif pas masuk editor
 
 class $modify(BuilderHelperEditorUI, EditorUI) {
     bool init(LevelEditorLayer* editorLayer) {
-        if (!EditorUI::init(editorLayer)) {
-            return false;
-        }
+        if (!EditorUI::init(editorLayer)) return false;
 
-        if (isAutoUldmEnabled()) {
-            log::info(
-                "Builder Helper v0.2.0 aktif | snap={} steps={} baseCh={} detailCh={} skipTriggers={}",
-                getGridSnapSize(),
-                getLayoutStepCount(),
-                getBaseChannel(),
-                getDetailChannel(),
-                shouldSkipTriggers()
-            );
-        }
+        // Tombol kecil di pojok editor buat copy ID objek yang dipilih
+        auto copyBtn = CCMenuItemSpriteExtra::create(
+            CCSprite::createWithSpriteFrameName("GJ_copyBtn_001.png"),
+            this,
+            menu_selector(BuilderHelperEditorUI::onCopyID)
+        );
+        copyBtn->setID("copy-object-id-btn"_spr);
+        copyBtn->setPosition({ 30.f, 90.f });
 
-        return true;
-    }
-};
-
-class $modify(BuilderHelperEditorLayer, LevelEditorLayer) {
-    bool init(GJGameLevel* level, bool noConfig) {
-        if (!LevelEditorLayer::init(level, noConfig)) {
-            return false;
-        }
-
-        if (isAutoUldmEnabled()) {
-            log::debug("LevelEditorLayer siap untuk Builder Helper (Android64).");
-        }
+        auto menu = CCMenu::create();
+        menu->setID("builder-helper-menu"_spr);
+        menu->setPosition({ 0.f, 0.f });
+        menu->addChild(copyBtn);
+        this->addChild(menu);
 
         return true;
     }
+
+    void onCopyID(CCObject*) {
+        auto selected = this->getSelectedObject();
+        if (!selected) {
+            FLAlertLayer::create("Builder Helper", "Pilih objek dulu cok!", "OK")->show();
+            return;
+        }
+
+        int objID = selected->m_objectID;
+        std::string text = fmt::format("{}", objID);
+        clipboard::write(text);
+
+        auto notif = fmt::format("Object ID {} udah ke-copy!", objID);
+        Notification::create(notif, NotificationIcon::Success)->show();
+    }
 };
+
+$on_mod(Loaded) {
+    log::info("Builder Helper v0.2.0 loaded - siap ngebantu build!");
+}
