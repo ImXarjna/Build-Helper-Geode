@@ -7,6 +7,7 @@
   "id": "xarjna.builder-helper",
   "name": "Builder Helper",
   "developer": "Xarjna",
+  "description": "Helper for building in editor, auto ULDM and other features.",
   "settings": {
     "auto-uldm": {
       "name": "Auto ULDM",
