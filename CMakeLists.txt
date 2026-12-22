@@ -17,4 +17,5 @@ else()
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64")
 endif()
 
+include(Geode)
 setup_geode_mod(${PROJECT_NAME})
