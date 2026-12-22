@@ -1,6 +1,9 @@
 name: Build Builder Helper (Android64)
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
