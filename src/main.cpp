@@ -5,14 +5,6 @@
 
 using namespace geode::prelude;
 
-// ============================================================
-// BUILDER HELPER v0.3.0 - FULL VERSION
-// Fitur: Copy ID, Snap, Layout, Deco, ULDM, Duplicate, Delete,
-// Rotate, Scale, Flip, Align, Distribute, Lock, Hide, Move,
-// Copy Pos, Reset, Group, dll.
-// ============================================================
-
-// ---------- HELPER KECIL ----------
 static bool isTriggerObj(GameObject* obj) {
     if (!obj) return false;
     return obj->m_objectID >= 900;
@@ -48,7 +40,7 @@ static float snapVal(float v, int grid) {
     return roundf(v / (float)grid) * (float)grid;
 }
 
-static int getGrid() {
+static int getSnapGrid() {
     return (int)Mod::get()->getSettingValue<int64_t>("grid-snap-size");
 }
 
@@ -56,7 +48,6 @@ static int getSteps() {
     return (int)Mod::get()->getSettingValue<int64_t>("layout-step-count");
 }
 
-// ---------- ULDM ----------
 static void applyULDM(LevelEditorLayer* editor) {
     if (!editor || !editor->m_objects) return;
     bool skipTriggers = Mod::get()->getSettingValue<bool>("uldm-skip-triggers");
@@ -84,7 +75,6 @@ static void removeULDM(LevelEditorLayer* editor) {
     showNotif(fmt::format("ULDM dihapus dari {} objek", count));
 }
 
-// ---------- DECO ----------
 static void applyDeco(EditorUI* ui) {
     if (!hasSelection(ui)) { showAlert("Pilih objek dulu buat Auto Deco!"); return; }
     int base = (int)Mod::get()->getSettingValue<int64_t>("deco-base-channel");
@@ -112,9 +102,8 @@ static void applyDecoRandom(EditorUI* ui) {
     showNotif(fmt::format("Random Deco ke {} objek!", count));
 }
 
-// ---------- SNAP / ALIGN ----------
 static void doSnap(EditorUI* ui) {
-    int grid = getGrid();
+    int grid = getSnapGrid();
     if (!hasSelection(ui)) { showAlert("Pilih objek dulu!"); return; }
     for (auto obj : CCArrayExt<GameObject*>(getSelected(ui))) {
         if (!obj) continue;
@@ -149,75 +138,19 @@ static void doAlignCenter(EditorUI* ui) {
     showNotif("Align Center beres!");
 }
 
-static void doAlignRight(EditorUI* ui) {
-    if (!hasSelection(ui)) return;
-    auto first = getFirstSelected(ui);
-    if (!first) return;
-    float x = first->getPositionX();
-    for (auto obj : CCArrayExt<GameObject*>(getSelected(ui))) {
-        if (!obj) continue; obj->setPositionX(x);
-    }
-    showNotif("Align Right beres!");
-}
-
-static void doAlignTop(EditorUI* ui) {
-    if (!hasSelection(ui)) return;
-    auto first = getFirstSelected(ui);
-    if (!first) return;
-    float y = first->getPositionY();
-    for (auto obj : CCArrayExt<GameObject*>(getSelected(ui))) {
-        if (!obj) continue; obj->setPositionY(y);
-    }
-    showNotif("Align Top beres!");
-}
-
-static void doAlignBottom(EditorUI* ui) {
-    if (!hasSelection(ui)) return;
-    auto first = getFirstSelected(ui);
-    if (!first) return;
-    float y = first->getPositionY();
-    for (auto obj : CCArrayExt<GameObject*>(getSelected(ui))) {
-        if (!obj) continue; obj->setPositionY(y);
-    }
-    showNotif("Align Bottom beres!");
-}
-
-static void doDistributeH(EditorUI* ui) {
-    if (!hasSelection(ui)) return;
-    auto objs = getSelected(ui);
-    if (objs->count() < 3) { showAlert("Pilih minimal 3 objek buat Distribute!"); return; }
-    float minX = 99999, maxX = -99999;
-    for (auto obj : CCArrayExt<GameObject*>(objs)) {
-        if (!obj) continue;
-        minX = std::min(minX, obj->getPositionX());
-        maxX = std::max(maxX, obj->getPositionX());
-    }
-    int n = objs->count();
-    float step = (maxX - minX) / (n - 1);
-    int i = 0;
-    for (auto obj : CCArrayExt<GameObject*>(objs)) {
-        if (!obj) continue;
-        obj->setPositionX(minX + step * i);
-        i++;
-    }
-    showNotif("Distribute Horizontal beres!");
-}
-
-// ---------- MOVE ----------
 static void doMove(EditorUI* ui, float dx, float dy) {
     if (!hasSelection(ui)) return;
-    int grid = getGrid();
+    int grid = getSnapGrid();
     for (auto obj : CCArrayExt<GameObject*>(getSelected(ui))) {
         if (!obj) continue;
         obj->setPosition({ obj->getPositionX() + dx * grid, obj->getPositionY() + dy * grid });
     }
 }
 
-// ---------- LAYOUT ----------
 static void doLayout(EditorUI* ui, LevelEditorLayer* editor) {
     if (!editor) return;
     int steps = getSteps();
-    int grid = getGrid();
+    int grid = getSnapGrid();
     float startX = 0, startY = 90;
     auto first = getFirstSelected(ui);
     if (first) { startX = first->getPositionX(); startY = first->getPositionY(); }
@@ -231,7 +164,7 @@ static void doLayout(EditorUI* ui, LevelEditorLayer* editor) {
 static void doLayoutVertical(EditorUI* ui, LevelEditorLayer* editor) {
     if (!editor) return;
     int steps = getSteps();
-    int grid = getGrid();
+    int grid = getSnapGrid();
     float startX = 0, startY = 90;
     auto first = getFirstSelected(ui);
     if (first) { startX = first->getPositionX(); startY = first->getPositionY(); }
@@ -245,7 +178,7 @@ static void doLayoutVertical(EditorUI* ui, LevelEditorLayer* editor) {
 static void doLayoutStair(EditorUI* ui, LevelEditorLayer* editor) {
     if (!editor) return;
     int steps = getSteps();
-    int grid = getGrid();
+    int grid = getSnapGrid();
     float startX = 0, startY = 90;
     auto first = getFirstSelected(ui);
     if (first) { startX = first->getPositionX(); startY = first->getPositionY(); }
@@ -256,40 +189,31 @@ static void doLayoutStair(EditorUI* ui, LevelEditorLayer* editor) {
     showNotif(fmt::format("Stair {} blok!", steps));
 }
 
-// ============================================================
-// MAIN CLASS
-// ============================================================
 class $modify(BuilderHelperEditorUI, EditorUI) {
     bool init(LevelEditorLayer* editorLayer) {
         if (!EditorUI::init(editorLayer)) return false;
         auto winSize = CCDirector::get()->getWinSize();
-
-        // Panel kanan tengah - 2 kolom biar muat banyak
         auto bg = CCLayerColor::create({ 0, 0, 0, 120 }, 118.f, 470.f);
         bg->setID("builder-helper-bg"_spr);
         bg->setPosition({ winSize.width - 126.f, 60.f });
         bg->setZOrder(100);
         this->addChild(bg);
-
         auto title = CCLabelBMFont::create("HELPER", "bigFont.fnt");
         title->setScale(0.40f);
         title->setColor({ 255, 220, 80 });
         title->setPosition({ winSize.width - 67.f, 512.f });
         title->setZOrder(101);
         this->addChild(title);
-
         auto subtitle = CCLabelBMFont::create("v0.3.0 - 20 TOOLS", "chatFont.fnt");
         subtitle->setScale(0.35f);
         subtitle->setColor({ 180, 180, 180 });
         subtitle->setPosition({ winSize.width - 67.f, 495.f });
         subtitle->setZOrder(101);
         this->addChild(subtitle);
-
         auto menu = CCMenu::create();
         menu->setID("builder-helper-menu"_spr);
         menu->setPosition({ 0.f, 0.f });
         menu->setZOrder(101);
-
         auto mk = [&](const char* spr, SEL_MenuHandler sel, float x, float y, const char* id, const char* label) {
             auto sprite = CCSprite::createWithSpriteFrameName(spr);
             if (!sprite) return;
@@ -306,13 +230,10 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
             this->addChild(lbl);
             menu->addChild(btn);
         };
-
         float leftX = winSize.width - 97.f;
         float rightX = winSize.width - 37.f;
         float top = 470.f;
         float gap = 42.f;
-
-        // KOLOM KIRI - 10 tombol
         mk("GJ_copyBtn_001.png", menu_selector(BuilderHelperEditorUI::onCopyID), leftX, top, "copy-id"_spr, "COPY ID");
         mk("GJ_plusBtn_001.png", menu_selector(BuilderHelperEditorUI::onSnap), leftX, top - gap, "snap"_spr, "SNAP");
         mk("GJ_playBtn_001.png", menu_selector(BuilderHelperEditorUI::onLayout), leftX, top - gap*2, "layout"_spr, "LAYOUT");
@@ -321,10 +242,8 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         mk("GJ_duplicateBtn_001.png", menu_selector(BuilderHelperEditorUI::onDuplicate), leftX, top - gap*5, "dupli"_spr, "DUPLI");
         mk("GJ_trashBtn_001.png", menu_selector(BuilderHelperEditorUI::onDelete), leftX, top - gap*6, "del"_spr, "DEL");
         mk("GJ_rotateBtn_001.png", menu_selector(BuilderHelperEditorUI::onRotate), leftX, top - gap*7, "rotate"_spr, "ROTATE");
-        mk("GJ_scaleBtn_001.png", menu_selector(BuilderHelperEditorUI::onScaleUp), leftX, top - gap*8, "scale+" _spr, "SCALE+");
-        mk("GJ_scaleBtn_001.png", menu_selector(BuilderHelperEditorUI::onScaleDown), leftX, top - gap*9, "scale-" _spr, "SCALE-");
-
-        // KOLOM KANAN - 10 tombol
+        mk("GJ_scaleBtn_001.png", menu_selector(BuilderHelperEditorUI::onScaleUp), leftX, top - gap*8, "scaleplus"_spr, "SCALE+");
+        mk("GJ_scaleBtn_001.png", menu_selector(BuilderHelperEditorUI::onScaleDown), leftX, top - gap*9, "scaleminus"_spr, "SCALE-");
         mk("GJ_copyBtn_001.png", menu_selector(BuilderHelperEditorUI::onCopyPos), rightX, top, "copy-pos"_spr, "COPY POS");
         mk("GJ_plusBtn_001.png", menu_selector(BuilderHelperEditorUI::onCopyY), rightX, top - gap, "copy-y"_spr, "COPY Y");
         mk("GJ_playBtn_001.png", menu_selector(BuilderHelperEditorUI::onLayoutV), rightX, top - gap*2, "layout-v"_spr, "LAYOUT V");
@@ -335,12 +254,9 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         mk("GJ_rotateBtn_001.png", menu_selector(BuilderHelperEditorUI::onAlignLeft), rightX, top - gap*7, "align-l"_spr, "ALIGN L");
         mk("GJ_scaleBtn_001.png", menu_selector(BuilderHelperEditorUI::onAlignCenter), rightX, top - gap*8, "align-c"_spr, "ALIGN C");
         mk("GJ_scaleBtn_001.png", menu_selector(BuilderHelperEditorUI::onStair), rightX, top - gap*9, "stair"_spr, "STAIR");
-
         this->addChild(menu);
         return true;
     }
-
-    // --- COPY ---
     void onCopyID(CCObject*) {
         auto s = getFirstSelected(this);
         if (!s) { showAlert("Pilih objek dulu cok!"); return; }
@@ -359,8 +275,6 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         clipboard::write(fmt::format("{}", (int)s->getPositionY()));
         showNotif(fmt::format("Y = {} ke-copy!", (int)s->getPositionY()));
     }
-
-    // --- UTAMA ---
     void onULDMBtn(CCObject*) { applyULDM(this->m_editorLayer); }
     void onRemoveULDM(CCObject*) { removeULDM(this->m_editorLayer); }
     void onSnap(CCObject*) { doSnap(this); }
@@ -369,11 +283,9 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
     void onStair(CCObject*) { doLayoutStair(this, this->m_editorLayer); }
     void onDeco(CCObject*) { applyDeco(this); }
     void onDecoRandom(CCObject*) { applyDecoRandom(this); }
-
-    // --- EDIT OBJEK ---
     void onDuplicate(CCObject*) {
         if (!hasSelection(this)) { showAlert("Pilih objek dulu!"); return; }
-        int grid = getGrid();
+        int grid = getSnapGrid();
         for (auto obj : CCArrayExt<GameObject*>(getSelected(this))) {
             if (!obj) continue;
             auto copy = this->m_editorLayer->createObject(obj->m_objectID, { obj->getPositionX() + grid, obj->getPositionY() }, false);
@@ -433,38 +345,8 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         }
         showNotif("Flip Y!");
     }
-
-    // --- ALIGN ---
     void onAlignLeft(CCObject*) { doAlignLeft(this); }
     void onAlignCenter(CCObject*) { doAlignCenter(this); }
-    void onAlignRight(CCObject*) { doAlignRight(this); }
-    void onAlignTop(CCObject*) { doAlignTop(this); }
-    void onAlignBottom(CCObject*) { doAlignBottom(this); }
-    void onDistribute(CCObject*) { doDistributeH(this); }
-
-    // --- MOVE / RESET ---
-    void onMoveLeft(CCObject*) { doMove(this, -1, 0); }
-    void onMoveRight(CCObject*) { doMove(this, 1, 0); }
-    void onMoveUp(CCObject*) { doMove(this, 0, 1); }
-    void onMoveDown(CCObject*) { doMove(this, 0, -1); }
-    void onResetRot(CCObject*) {
-        if (!hasSelection(this)) return;
-        for (auto obj : CCArrayExt<GameObject*>(getSelected(this))) {
-            if (!obj) continue;
-            obj->setRotation(0);
-        }
-        showNotif("Rotation di-reset!");
-    }
-    void onResetScale(CCObject*) {
-        if (!hasSelection(this)) return;
-        for (auto obj : CCArrayExt<GameObject*>(getSelected(this))) {
-            if (!obj) continue;
-            obj->setScale(1.0f);
-        }
-        showNotif("Scale di-reset!");
-    }
-
-    // --- KEYBIND ---
     void keyDown(enumKeyCodes key, double timestamp) {
         int toggleKey = Mod::get()->getSettingValue<int64_t>("keybind-toggle-panel");
         int uldmKey = Mod::get()->getSettingValue<int64_t>("keybind-auto-uldm");
