@@ -17,7 +17,7 @@ jobs:
           target: Android64
           combine: false
           cli: 'v4.0.2'
-          sdk: 'v6.0.0-alpha.1'
+          sdk: 'v6.1.0'
 
       - uses: actions/upload-artifact@v4
         with:
