@@ -1,9 +1,9 @@
 {
-  "geode": "v5.0.0",
+  "geode": "5.0.0",
   "gd": {
     "android": "2.2091"
   },
-  "version": "v0.2.0",
+  "version": "0.2.0",
   "id": "xarjna.builder-helper",
   "name": "Builder Helper",
   "developer": "Xarjna",
