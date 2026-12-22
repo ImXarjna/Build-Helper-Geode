@@ -125,15 +125,15 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         Notification::create("Auto Deco applied!", NotificationIcon::Success)->show();
     }
     void keyDown(enumKeyCodes key, double timestamp) {
-        auto toggleBind = Mod::get()->getSettingValue<Keybind>("keybind-toggle-panel");
-        auto uldmBind = Mod::get()->getSettingValue<Keybind>("keybind-auto-uldm");
-        if (toggleBind.getKey() == key) {
+        int toggleKey = Mod::get()->getSettingValue<int64_t>("keybind-toggle-panel");
+        int uldmKey = Mod::get()->getSettingValue<int64_t>("keybind-auto-uldm");
+        if ((int)key == toggleKey) {
             auto menu = this->getChildByID("builder-helper-menu"_spr);
             auto bg = this->getChildByID("builder-helper-bg"_spr);
             if (menu) menu->setVisible(!menu->isVisible());
             if (bg) bg->setVisible(!bg->isVisible());
         }
-        if (uldmBind.getKey() == key) {
+        if ((int)key == uldmKey) {
             applyULDM(this->m_editorLayer);
         }
         EditorUI::keyDown(key, timestamp);
