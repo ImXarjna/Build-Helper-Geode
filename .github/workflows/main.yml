@@ -11,15 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Cache NDK r28c
-        uses: actions/cache@v4
-        with:
-          path: ~/android-ndk
-          key: ndk-r28c-linux-clean-v1
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --recursive --branch "${GITHUB_REF_NAME:-main}" "https://github.com/${GITHUB_REPOSITORY}.git" repo_src
+          shopt -s dotglob nullglob
+          mv repo_src/* .
+          rmdir repo_src
 
       - name: Install build tools & NDK r28c
         shell: bash
@@ -52,17 +50,11 @@ jobs:
           curl -fsSL "https://github.com/geode-sdk/cli/releases/download/v4.0.2/geode-cli-v4.0.2-linux.zip" -o /tmp/geode-cli/cli.zip
           unzip -qo /tmp/geode-cli/cli.zip -d /tmp/geode-cli
 
-          CLI_BIN="$(find /tmp/geode-cli -type f \( -name 'geode' -o -name 'geode-cli' \) | head -n 1)"
+          CLI_BIN="$(find /tmp/geode-cli -type f \(-name 'geode' -o -name 'geode-cli'\) | head -n 1)"
           cp "$CLI_BIN" "$BIN_DIR/geode"
           chmod +x "$BIN_DIR/geode"
           echo "$BIN_DIR" >> "$GITHUB_PATH"
           "$BIN_DIR/geode" --version
-
-      - name: Cache Geode SDK v5.0.0
-        uses: actions/cache@v4
-        with:
-          path: ~/geode-sdk
-          key: geode-sdk-v5.0.0-clean-v1
 
       - name: Setup Geode SDK v5.0.0
         shell: bash
@@ -76,7 +68,8 @@ jobs:
           fi
 
           echo "GEODE_SDK=$SDK_DIR" >> "$GITHUB_ENV"
-          geode sdk install-binaries --platform android64 || true
+          geode sdk --help || true
+          geode sdk install-binaries --platform android64
 
       - name: Build .geode (android64)
         shell: bash
@@ -86,10 +79,9 @@ jobs:
           rm -rf build build-android64
           geode build --platform android64
 
-      - name: Upload Builder Helper (.geode)
-        uses: actions/upload-artifact@v4
-        with:
-          name: Builder-Helper-android64
-          path: |
-            **/*.geode
-            !**/CMakeFiles/**
+      - name: Inspect SDK & binaries on failure
+        if: failure()
+        shell: bash
+        run: |
+          echo "=== CMakeLists around 388 ==="
+          nl -ba "$HOME/geode-sdk/CMakeLists.txt" | sed -n '355,410p'
