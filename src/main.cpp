@@ -66,7 +66,7 @@ static void removeULDM(LevelEditorLayer* editor) {
     showNotif(fmt::format("ULDM dihapus dari {} objek", count));
 }
 
-// ============ DECO FULL ============
+// ============ DECO FULL - UDAH DIBENERIN GLOW NYA ============
 static int stolenBase = 1;
 static int stolenDetail = 2;
 static bool hasStolen = false;
@@ -135,7 +135,7 @@ static void doAutoDecoPro(EditorUI* ui) {
 static void doCopyGlow(EditorUI* ui) {
     auto s = getFirstSelected(ui);
     if (!s) { showAlert("Pilih objek yang ada glow-nya!"); return; }
-    stolenGlow = s->m_hasGlow;
+    stolenGlow = !s->m_hasNoGlow;
     stolenOpacity = s->getOpacity() / 255.f;
     hasStolenGlow = true;
     showNotif(fmt::format("Glow ke-copy! Glow={} Opacity={}", stolenGlow ? "ON" : "OFF", stolenOpacity));
@@ -146,7 +146,7 @@ static void doPasteGlow(EditorUI* ui) {
     int count = 0;
     for (auto obj : CCArrayExt<GameObject*>(getSelected(ui))) {
         if (!obj) continue;
-        obj->m_hasGlow = stolenGlow;
+        obj->m_hasNoGlow = !stolenGlow;
         obj->setOpacity((GLubyte)(stolenOpacity * 255));
         count++;
     }
@@ -210,7 +210,7 @@ static void doResetDeco(EditorUI* ui) {
         if (!obj) continue;
         if (obj->m_baseColor) obj->m_baseColor->m_colorID = 0;
         if (obj->m_detailColor) obj->m_detailColor->m_colorID = 0;
-        obj->m_hasGlow = false;
+        obj->m_hasNoGlow = true;
         obj->setOpacity(255);
         count++;
     }
@@ -323,8 +323,6 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
     bool init(LevelEditorLayer* editorLayer) {
         if (!EditorUI::init(editorLayer)) return false;
         auto winSize = CCDirector::get()->getWinSize();
-
-        // TOMBOL BULET KAYAK ECLIPSE - PINGGIR KANAN TENGAH
         auto icon = CCSprite::createWithSpriteFrameName("GJ_hammerIcon_001.png");
         if (!icon) icon = CCSprite::createWithSpriteFrameName("GJ_editBtn_001.png");
         auto circleSprite = CircleButtonSprite::create(icon, CircleBaseColor::Green, CircleBaseSize::Medium);
@@ -341,15 +339,12 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         toggleMenu->setZOrder(200);
         toggleMenu->addChild(toggleBtn);
         this->addChild(toggleMenu);
-
-        // PANEL TENGAH, AWALNYA KE-HIDE
         auto bg = CCLayerColor::create({ 0, 0, 0, 180 }, 340.f, 520.f);
         bg->setID("builder-helper-bg"_spr);
         bg->setPosition({ winSize.width / 2.f - 170.f, winSize.height / 2.f - 260.f });
         bg->setZOrder(150);
         bg->setVisible(false);
         this->addChild(bg);
-
         auto title = CCLabelBMFont::create("BUILDER HELPER", "bigFont.fnt");
         title->setScale(0.6f);
         title->setColor({ 255, 220, 80 });
@@ -358,13 +353,11 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         title->setZOrder(151);
         title->setVisible(false);
         this->addChild(title);
-
         auto menu = CCMenu::create();
         menu->setID("builder-helper-menu"_spr);
         menu->setPosition({ 0.f, 0.f });
         menu->setZOrder(151);
         menu->setVisible(false);
-
         auto mk = [&](const char* label, SEL_MenuHandler sel, float x, float y, const char* id) {
             auto btn = CCMenuItemSpriteExtra::create(
                 ButtonSprite::create(label, 100, 0, 0.5f, false, "bigFont.fnt", "GJ_button_01.png", 26.f),
@@ -375,15 +368,12 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
             btn->setPosition({ x, y });
             menu->addChild(btn);
         };
-
         float cx = winSize.width / 2.f;
         float cy = winSize.height / 2.f;
         float leftX = cx - 85.f;
         float rightX = cx + 85.f;
         float top = cy + 205.f;
         float gap = 36.f;
-
-        // KIRI - TOOLS + LAYOUT
         mk("COPY ID", menu_selector(BuilderHelperEditorUI::onCopyID), leftX, top, "copy-id"_spr);
         mk("SNAP", menu_selector(BuilderHelperEditorUI::onSnap), leftX, top - gap, "snap"_spr);
         mk("LAYOUT", menu_selector(BuilderHelperEditorUI::onLayout), leftX, top - gap*2, "layout"_spr);
@@ -396,8 +386,6 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         mk("ROTATE", menu_selector(BuilderHelperEditorUI::onRotate), leftX, top - gap*9, "rotate"_spr);
         mk("SCALE+", menu_selector(BuilderHelperEditorUI::onScaleUp), leftX, top - gap*10, "scaleplus"_spr);
         mk("SCALE-", menu_selector(BuilderHelperEditorUI::onScaleDown), leftX, top - gap*11, "scaleminus"_spr);
-
-        // KANAN - DECO FULL
         mk("DECO", menu_selector(BuilderHelperEditorUI::onDeco), rightX, top, "deco"_spr);
         mk("STEAL DECO", menu_selector(BuilderHelperEditorUI::onStealDeco), rightX, top - gap, "steal-deco"_spr);
         mk("APPLY STEAL", menu_selector(BuilderHelperEditorUI::onApplySteal), rightX, top - gap*2, "apply-steal"_spr);
@@ -410,13 +398,10 @@ class $modify(BuilderHelperEditorUI, EditorUI) {
         mk("INVERT", menu_selector(BuilderHelperEditorUI::onInvertDeco), rightX, top - gap*9, "invert"_spr);
         mk("RESET DECO", menu_selector(BuilderHelperEditorUI::onResetDeco), rightX, top - gap*10, "reset-deco"_spr);
         mk("COPY POS", menu_selector(BuilderHelperEditorUI::onCopyPos), rightX, top - gap*11, "copy-pos"_spr);
-
         mk("CLOSE", menu_selector(BuilderHelperEditorUI::onTogglePanel), cx, cy - 235.f, "close-btn"_spr);
-
         this->addChild(menu);
         return true;
     }
-
     void onTogglePanel(CCObject*) {
         auto menu = this->getChildByID("builder-helper-menu"_spr);
         auto bg = this->getChildByID("builder-helper-bg"_spr);
