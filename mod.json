@@ -1,61 +1,29 @@
 {
   "geode": "6.1.0",
-  "gd": {
-    "android": "2.2091"
-  },
+  "gd": { "android": "2.2091" },
   "version": "0.2.0",
   "id": "xarjna.builder-helper",
   "name": "Builder Helper",
   "developer": "Xarjna",
-  "description": "Helper for building in editor, auto ULDM and other features.",
+  "description": "Helper for building in editor.",
   "settings": {
-    "auto-uldm": {
-      "name": "Auto ULDM",
-      "description": "Otomatis aktifkan ULDM saat buka editor.",
-      "type": "bool",
-      "default": true
-    },
-    "uldm-skip-triggers": {
-      "name": "Skip Triggers di ULDM",
-      "description": "Jangan paksa ULDM ke objek trigger atau gameplay.",
-      "type": "bool",
-      "default": true
-    },
-    "grid-snap-size": {
-      "name": "Grid Snap Size",
-      "description": "Ukuran grid untuk Snap/Align dan Layout.",
-      "type": "int",
-      "default": 30
-    },
-    "layout-step-count": {
-      "name": "Layout Step Count",
-      "description": "Jumlah blok platform saat generate layout.",
-      "type": "int",
-      "default": 8
-    },
-    "deco-base-channel": {
-      "name": "Auto Deco Base Channel",
-      "description": "ID color channel utama untuk Auto Deco.",
-      "type": "int",
-      "default": 1
-    },
-    "deco-detail-channel": {
-      "name": "Auto Deco Detail Channel",
-      "description": "ID color channel detail atau glow untuk Auto Deco.",
-      "type": "int",
-      "default": 2
-    },
+    "auto-uldm": { "name": "Auto ULDM", "description": "Otomatis aktifkan ULDM saat buka editor.", "type": "bool", "default": false },
+    "uldm-skip-triggers": { "name": "Skip Triggers di ULDM", "description": "Jangan paksa ULDM ke objek trigger.", "type": "bool", "default": true },
+    "grid-snap-size": { "name": "Grid Snap Size", "description": "Ukuran grid untuk Snap dan Layout.", "type": "int", "default": 30 },
+    "layout-step-count": { "name": "Layout Step Count", "description": "Jumlah blok saat generate layout.", "type": "int", "default": 8 },
+    "deco-base-channel": { "name": "Auto Deco Base Channel", "description": "ID color channel utama.", "type": "int", "default": 1 },
+    "deco-detail-channel": { "name": "Auto Deco Detail Channel", "description": "ID color channel detail.", "type": "int", "default": 2 },
     "keybind-toggle-panel": {
-      "name": "Keybind Toggle Panel",
-      "description": "Kode tombol default (72 = H).",
-      "type": "int",
-      "default": 72
+      "name": "Toggle Panel",
+      "description": "Sembunyiin / munculin panel Helper. Klik lalu pencet tombol yang lu mau.",
+      "type": "keybind",
+      "default": "H"
     },
     "keybind-auto-uldm": {
-      "name": "Keybind Auto ULDM",
-      "description": "Kode tombol default (85 = U).",
-      "type": "int",
-      "default": 85
+      "name": "Auto ULDM",
+      "description": "Jalanin ULDM. Klik lalu pencet tombol yang lu mau.",
+      "type": "keybind",
+      "default": "U"
     }
   }
 }
