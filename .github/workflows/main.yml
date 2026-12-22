@@ -11,27 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Android NDK
-        uses: nttld/setup-ndk@v1
+      - uses: geode-sdk/build-geode-mod@main
+        id: build
         with:
-          ndk-version: r29
-
-      - name: Download Geode CLI
-        run: |
-          curl -L -o geode-cli.zip https://github.com/geode-sdk/cli/releases/download/v3.8.0/geode-cli-linux.zip
-          unzip geode-cli.zip -d geode-cli
-          echo "$PWD/geode-cli" >> $GITHUB_PATH
-
-      - name: Download Geode SDK v5.11.2
-        run: |
-          curl -L -o sdk.zip https://github.com/geode-sdk/sdk/releases/download/v5.11.2/sdk.zip
-          unzip sdk.zip -d geode-sdk
-          echo "GEODE_SDK=$PWD/geode-sdk" >> $GITHUB_ENV
-
-      - name: Build Mod
-        run: geode build --target Android64
+          target: Android64
+          combine: false
+          cli: 'v3.8.0'
+          sdk: 'v5.11.2'
 
       - uses: actions/upload-artifact@v4
         with:
           name: Build-Helper-Android64
-          path: build/*.so
+          path: ${{ steps.build.outputs.build-output }}
